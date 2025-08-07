@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiosque de Pointage - Entrée / Sortie</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" xintegrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0V4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E8B57 100%); /* Vert pour la présence */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #fff;
+            overflow: hidden;
+        }
+        .kiosk-container {
+            background-color: rgba(255, 255, 255, 0.15); /* Fond semi-transparent */
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            backdrop-filter: blur(8px); /* Effet de flou derrière le conteneur */
+            animation: fadeIn 1s ease-out; /* Animation d'apparition */
+        }
+        .kiosk-container h1 {
+            margin-bottom: 30px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 2.5rem;
+        }
+        #current-time-display {
+            font-size: 2.8rem; /* Plus grand pour l'heure */
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        #current-date-display {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .kiosk-icon {
+            font-size: 5rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+            animation: bounce 2s infinite ease-in-out; /* Animation de rebond */
+        }
+        #message-area {
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-top: 20px;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .message-success {
+            background-color: #28a745; /* Vert succès */
+            color: #fff;
+        }
+        .message-error {
+            background-color: #dc3545; /* Rouge erreur */
+            color: #fff;
+        }
+        /* Styles pour cacher/afficher les inputs */
+        .hidden-input {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            opacity: 0;
+            /* REMOVED: pointer-events: none; */ /* Permet à l'input de recevoir les événements du scanner */
+        }
+        #manualInput:not(.d-none) {
+            position: relative; /* Annule l'absolute positioning de .hidden-input */
+            left: auto;
+            top: auto;
+            opacity: 1;
+            pointer-events: auto;
+            color: #333; /* Texte visible */
+        }
+        .mode-selection .btn, .action-selection .btn {
+            border-radius: 50px; /* Boutons pill */
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .mode-selection .btn-primary, .action-selection .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .mode-selection .btn-primary.active, .action-selection .btn-primary.active {
+            background-color: #0056b3;
+            border-color: #0056b3;
+            box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+        }
+        .mode-selection .btn-secondary, .action-selection .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .mode-selection .btn-secondary.active, .action-selection .btn-secondary.active {
+            background-color: #5a6268;
+            border-color: #5a6268;
+            box-shadow: 0 0 0 0.25rem rgba(108, 117, 125, 0.25);
+        }
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+            border-radius: 8px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+
+        /* Animations CSS */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="kiosk-container">
+        <h1>Pointage de presence ORMada</h1>
+        
+        <div id="current-time-display"></div>
+        <div id="current-date-display"></div>
+
+        <div class="mode-selection mb-3">
+            <button id="modeScanBtn" class="btn btn-lg btn-primary active">
+                <i class="fas fa-barcode me-2"></i> Mode Scan
+            </button>
+            <button id="modeManualBtn" class="btn btn-lg btn-secondary ms-3">
+                <i class="fas fa-keyboard me-2"></i> Mode Manuel
+            </button>
+        </div>
+
+        <div class="action-selection mb-4">
+            <button id="actionEntreeBtn" class="btn btn-lg btn-primary active">
+                <i class="fas fa-sign-in-alt me-2"></i> Entrée
+            </button>
+            <button id="actionSortieBtn" class="btn btn-lg btn-secondary ms-3">
+                <i class="fas fa-sign-out-alt me-2"></i> Sortie
+            </button>
+        </div>
+
+        <p class="lead" id="instructionText">Scannez votre code-barres pour pointer l'entrée.</p>
+        
+        <div id="message-area">
+            Prêt pour le scan...
+        </div>
+
+        <input type="text" id="barcodeInput" autofocus autocomplete="off" class="hidden-input">
+
+        <input type="text" id="manualInput" placeholder="Saisissez le matricule ou l'ID" autocomplete="off" class="form-control mt-3 d-none">
+
+        <button id="manualSubmitBtn" class="btn btn-success mt-3 d-none">
+            <i class="fas fa-check-circle me-2"></i> Valider le Pointage
+        </button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eOzr0/pGqFw" crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const barcodeInput = document.getElementById('barcodeInput');
+            const manualInput = document.getElementById('manualInput');
+            const manualSubmitBtn = document.getElementById('manualSubmitBtn');
+            const messageArea = document.getElementById('message-area');
+            const modeScanBtn = document.getElementById('modeScanBtn');
+            const modeManualBtn = document.getElementById('modeManualBtn');
+            const actionEntreeBtn = document.getElementById('actionEntreeBtn');
+            const actionSortieBtn = document.getElementById('actionSortieBtn');
+            const instructionText = document.getElementById('instructionText');
+            const currentTimeDisplay = document.getElementById('current-time-display');
+            const currentDateDisplay = document.getElementById('current-date-display');
+
+            let scanBuffer = '';
+            let typingTimer;
+            const doneTypingInterval = 200; // Time in ms to consider the scan finished
+            let currentMode = 'scan'; // 'scan' or 'manual'
+            let currentAction = 'Entrée'; // 'Entrée' or 'Sortie'
+
+            // Function to update the current time and date display
+            function updateClock() {
+                const now = new Date();
+                const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                
+                currentTimeDisplay.textContent = now.toLocaleTimeString('fr-FR', timeOptions);
+                currentDateDisplay.textContent = now.toLocaleDateString('fr-FR', dateOptions);
+            }
+
+            // Initial call to display time immediately
+            updateClock();
+            // Update time every second
+            setInterval(updateClock, 1000);
+
+            // Initial focus
+            barcodeInput.focus();
+
+            // Function to update instruction text
+            function updateInstructionText() {
+                if (currentMode === 'scan') {
+                    instructionText.textContent = `Scannez votre code-barres EAN13 pour pointer l'${currentAction.toLowerCase()}.`;
+                } else {
+                    instructionText.textContent = `Saisissez le matricule ou l'ID EAN13 (12 ou 13 chiffres) et validez pour pointer l'${currentAction.toLowerCase()}.`;
+                }
+            }
+
+            // Function to switch modes (Scan/Manual)
+            function switchMode(mode) {
+                currentMode = mode;
+                if (mode === 'scan') {
+                    modeScanBtn.classList.add('active', 'btn-primary');
+                    modeScanBtn.classList.remove('btn-secondary');
+                    modeManualBtn.classList.remove('active', 'btn-primary');
+                    modeManualBtn.classList.add('btn-secondary');
+
+                    barcodeInput.classList.remove('d-none');
+                    barcodeInput.classList.add('hidden-input'); // Re-hide the input
+                    manualInput.classList.add('d-none');
+                    manualSubmitBtn.classList.add('d-none');
+                    barcodeInput.focus();
+                } else { // manual mode
+                    modeManualBtn.classList.add('active', 'btn-primary');
+                    modeManualBtn.classList.remove('btn-secondary');
+                    modeScanBtn.classList.remove('active', 'btn-primary');
+                    modeScanBtn.classList.add('btn-secondary');
+
+                    barcodeInput.classList.add('d-none');
+                    barcodeInput.classList.remove('hidden-input'); // Ensure it's not hidden by this class
+                    manualInput.classList.remove('d-none');
+                    manualSubmitBtn.classList.remove('d-none');
+                    manualInput.focus();
+                }
+                displayMessage('Prêt pour le scan...', 'info'); // Reset message area
+                updateInstructionText();
+            }
+
+            // Function to switch actions (Entrée/Sortie)
+            function switchAction(action) {
+                currentAction = action;
+                if (action === 'Entrée') {
+                    actionEntreeBtn.classList.add('active', 'btn-primary');
+                    actionEntreeBtn.classList.remove('btn-secondary');
+                    actionSortieBtn.classList.remove('active', 'btn-primary');
+                    actionSortieBtn.classList.add('btn-secondary');
+                } else { // Sortie
+                    actionSortieBtn.classList.add('active', 'btn-primary');
+                    actionSortieBtn.classList.remove('btn-secondary');
+                    actionEntreeBtn.classList.remove('active', 'btn-primary');
+                    actionEntreeBtn.classList.add('btn-secondary');
+                }
+                updateInstructionText();
+            }
+
+            // Event listeners for mode buttons
+            modeScanBtn.addEventListener('click', () => switchMode('scan'));
+            modeManualBtn.addEventListener('click', () => switchMode('manual'));
+
+            // Event listeners for action buttons
+            actionEntreeBtn.addEventListener('click', () => switchAction('Entrée'));
+            actionSortieBtn.addEventListener('click', () => switchAction('Sortie'));
+
+            // Re-focus the active input if the user clicks elsewhere
+            document.body.addEventListener('click', () => {
+                if (currentMode === 'scan') {
+                    barcodeInput.focus();
+                } else {
+                    manualInput.focus();
+                }
+            });
+
+            // Handle barcode input (for 'scan' mode)
+            barcodeInput.addEventListener('keypress', function(e) {
+                if (currentMode === 'scan') {
+                    console.log('Key pressed in scan mode:', e.key, 'Buffer:', scanBuffer); // Debugging
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleScan(scanBuffer, currentAction); // Pass selected action
+                        scanBuffer = '';
+                    } else {
+                        scanBuffer += e.key;
+                        clearTimeout(typingTimer);
+                        typingTimer = setTimeout(() => {
+                            if (scanBuffer.length > 0) {
+                                console.log('Scan buffer timed out, processing:', scanBuffer); // Debugging
+                                handleScan(scanBuffer, currentAction); // Pass selected action
+                                scanBuffer = '';
+                            }
+                        }, doneTypingInterval);
+                    }
+                }
+            });
+
+            // Handle Manual input
+            manualInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleScan(manualInput.value, currentAction); // Pass selected action
+                    manualInput.value = ''; // Clear input after submission
+                }
+            });
+
+            manualSubmitBtn.addEventListener('click', function() {
+                handleScan(manualInput.value, currentAction); // Pass selected action
+                manualInput.value = ''; // Clear input after submission
+            });
+
+            function displayMessage(message, type = 'info') {
+                messageArea.textContent = message;
+                messageArea.classList.remove('message-success', 'message-error');
+                if (type === 'success') {
+                    messageArea.classList.add('message-success');
+                } else if (type === 'error') {
+                    messageArea.classList.add('message-error');
+                }
+                setTimeout(() => {
+                    messageArea.textContent = 'Prêt pour le scan...';
+                    messageArea.classList.remove('message-success', 'message-error');
+                }, 5000);
+            }
+
+            async function handleScan(scannedValue, pointageAction) {
+                console.log('handleScan called with:', { scannedValue, pointageAction }); // Debugging
+                if (!scannedValue) {
+                    displayMessage("Aucun code/ID détecté. Veuillez réessayer.", "error");
+                    return;
+                }
+
+                // Nettoyer la valeur pour ne garder que les chiffres
+                const numericScannedValue = scannedValue.replace(/\D/g, ''); 
+                console.log('Numeric scanned value:', numericScannedValue); // Debugging
+
+                // Vérification basique pour EAN13: doit être 12 ou 13 chiffres numériques
+                // Un EAN13 complet a 13 chiffres. Si le scanner envoie 12, le backend peut calculer le 13ème.
+                if (numericScannedValue.length < 12 || numericScannedValue.length > 13 || !/^\d+$/.test(numericScannedValue)) {
+                    displayMessage(
+                        `Le code-barres "${scannedValue}" ne semble pas être un EAN13 valide (doit être 12 ou 13 chiffres numériques). Veuillez réessayer.`, 
+                        "error"
+                    );
+                    return;
+                }
+
+                displayMessage(`Code-barres détecté : ${scannedValue}. Traitement...`, "info");
+
+                // --- APPEL À VOTRE VÉRITABLE BACKEND DJANGO ---
+                const apiUrl = '/rh/api/pointage_scan/';
+                
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({
+                            // Envoyer la valeur numérique nettoyée, car c'est ce que le backend attendra pour EAN13
+                            code_barres_id: numericScannedValue, 
+                            timestamp: new Date().toISOString(), // Send the client-side timestamp
+                            action: pointageAction, // Send the explicit action (Entrée/Sortie)
+                            type_pointage: currentMode === 'scan' ? 'Scan' : 'Manuel' // Send the type of pointage (Scan/Manuel)
+                        })
+                    });
+
+                    const result = await response.json();
+                    console.log('Backend response:', result); // Debugging
+
+                    if (response.ok) {
+                        displayMessage(result.message || "Pointage enregistré avec succès !", "success");
+                    } else {
+                        displayMessage(result.error || "Erreur lors de l'enregistrement du pointage.", "error");
+                    }
+                } catch (error) {
+                    console.error('Erreur lors de l\'envoi du scan:', error);
+                    displayMessage("Erreur réseau ou du serveur. Veuillez réessayer.", "error");
+                }
+            }
+
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+{% extends 'rh_app/base.html' %}
+
+{% block content %}
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+                        <h2 class="h4">Liste des Pointages</h2>
+                        <a href="{% url 'pointage_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i> Ajouter un pointage
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <div class="card card-body bg-light mb-4 shadow-sm">
+                            <h5 class="mb-3">Filtrer les pointages</h5>
+                            <form method="GET">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-lg-3 col-md-6">
+                                        <label for="start_date" class="form-label">Date de début</label>
+                                        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request.GET.start_date }}">
+                                    </div>
+                                    <div class="col-lg-2 col-md-6">
+                                        <label for="start_time" class="form-label">Heure de début</label>
+                                        <input type="time" class="form-control" id="start_time" name="start_time" value="{{ request.GET.start_time }}">
+                                    </div>
+                                    <div class="col-lg-3 col-md-6">
+                                        <label for="end_date" class="form-label">Date de fin</label>
+                                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ request.GET.end_date }}">
+                                    </div>
+                                    <div class="col-lg-2 col-md-6">
+                                        <label for="end_time" class="form-label">Heure de fin</label>
+                                        <input type="time" class="form-control" id="end_time" name="end_time" value="{{ request.GET.end_time }}">
+                                    </div>
+                                    <div class="col-lg-2 col-md-12 d-grid">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-filter me-2"></i> Filtrer
+                                        </button>
+                                        {% if request.GET %}
+                                            <a href="{% url 'pointage_list' %}" class="btn btn-outline-secondary mt-2">
+                                                <i class="fas fa-times-circle me-2"></i> Réinitialiser
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        {% if pointages %}
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped table-hover mb-4">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Employé</th>
+                                            <th>Date</th>
+                                            <th>Heure d'entrée</th>
+                                            <th>Heure de sortie</th>
+                                            <th>Heures travaillées</th>
+                                            <th>Type</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for pointage in pointages %}
+                                            <tr>
+                                                <td>{{ pointage.employe.nom }} {{ pointage.employe.prenom }}</td>
+                                                <td>{{ pointage.date_pointage|date:"d/m/Y" }}</td>
+                                                <td>{{ pointage.heure_entree|time:"H:i" }}</td>
+                                                <td>{{ pointage.heure_sortie|time:"H:i"|default:"N/A" }}</td>
+                                                <td>{{ pointage.heures_travaillees|floatformat:2 }} </td>
+                                                <td>
+                                                    <span class="badge bg-secondary">
+                                                        {{ pointage.get_type_pointage_display }}
+                                                    </span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="btn-group" role="group" aria-label="Actions">
+                                                        <a href="{% url 'pointage_detail' pointage.pk %}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" title="Voir les détails">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a href="{% url 'pointage_update' pointage.pk %}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Modifier le pointage">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a href="{% url 'pointage_delete' pointage.pk %}" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Supprimer le pointage">
+                                                            <i class="fas fa-trash-alt"></i>
+                                                        </a>
+                                                        <a href="{% url 'pointage_print' pointage.employe.pk %}" class="btn btn-secondary btn-sm" data-bs-toggle="tooltip" title="Imprimer le pointage">
+                                                            <i class="fas fa-print"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {% if is_paginated %}
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination justify-content-center mt-4">
+                                        {% url 'pointage_list' as pointage_list_url %}
+                                        {% with request.GET.urlencode as query_string %}
+                                            {% with query_string|cut:'page=' as filtered_query %}
+                                                {% if page_obj.has_previous %}
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="{{ pointage_list_url }}?page={{ page_obj.previous_page_number }}{% if filtered_query %}&{{ filtered_query }}{% endif %}">Précédent</a>
+                                                    </li>
+                                                {% endif %}
+
+                                                {% for i in paginator.page_range %}
+                                                    {% if page_obj.number == i %}
+                                                        <li class="page-item active" aria-current="page">
+                                                            <span class="page-link">{{ i }}</span>
+                                                        </li>
+                                                    {% else %}
+                                                        <li class="page-item">
+                                                            <a class="page-link" href="{{ pointage_list_url }}?page={{ i }}{% if filtered_query %}&{{ filtered_query }}{% endif %}">{{ i }}</a>
+                                                        </li>
+                                                    {% endif %}
+                                                {% endfor %}
+
+                                                {% if page_obj.has_next %}
+                                                    <li class="page-item">
+                                                        <a class="page-link" href="{{ pointage_list_url }}?page={{ page_obj.next_page_number }}{% if filtered_query %}&{{ filtered_query }}{% endif %}">Suivant</a>
+                                                    </li>
+                                                {% endif %}
+                                            {% endwith %}
+                                        {% endwith %}
+                                    </ul>
+                                </nav>
+                            {% endif %}
+
+                        {% else %}
+                            <div class="alert alert-info text-center" role="alert">
+                                <i class="fas fa-info-circle me-2"></i> Aucun pointage n'est enregistré pour le moment.
+                                <a href="{% url 'pointage_create' %}" class="alert-link">Cliquez ici pour en ajouter un.</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

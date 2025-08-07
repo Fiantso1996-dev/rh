@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord RH - Gestion RH</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" integrity="sha512-Fo3rlrZj/k7ujTnHg4CGR2D7kSs0V4LLanw2qksYuRlEzO+tcaEPQogQ0KaoGN26/zrn20ImR1DfuLWnOo7aBA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+    <style>
+        :root {
+            --sidebar-bg-start: #6A11CB; /* Violet foncé de l'image */
+            --sidebar-bg-end: #2575FC;   /* Bleu de l'image */
+            --primary-text: #FFFFFF;
+            --secondary-text: #E0E0E0;
+            --accent-purple: #8e2de2; /* Un violet vif pour les accents */
+            --accent-orange: #FF6B6B; /* Un orange vif pour les accents */
+            --accent-green: #00BF63; /* Un vert vif pour les accents */
+            --background-main: #F4F7FC; /* Fond principal très clair */
+            --card-bg: #FFFFFF;
+            --shadow-light: rgba(0, 0, 0, 0.04); /* Ombre très subtile */
+            --shadow-medium: rgba(0, 0, 0, 0.08);
+            --border-radius-xl: 20px; /* Bords très arrondis */
+            --border-radius-lg: 15px;
+            --border-radius-md: 10px;
+            --sidebar-width: 250px; /* Largeur de la sidebar */
+            --header-height: 70px; /* Hauteur de la navbar/header */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background-main);
+            min-height: 100vh;
+            display: flex;
+            margin: 0;
+            color: #333; /* Texte général plus sombre pour le contraste */
+            overflow-x: hidden;
+        }
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        /* Sidebar */
+        #sidebar {
+            min-width: var(--sidebar-width);
+            max-width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%); /* Dégradé de l'image */
+            color: var(--primary-text);
+            transition: all 0.4s ease-in-out;
+            padding: 25px 20px; /* Ajusté */
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px var(--shadow-medium); /* Ombre légère */
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+
+        #sidebar.active {
+            margin-left: calc(-1 * var(--sidebar-width));
+        }
+
+        #sidebar .sidebar-header {
+            padding-bottom: 25px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15); /* Bordure très légère */
+            text-align: center;
+        }
+
+        #sidebar .sidebar-header h3 {
+            color: var(--primary-text);
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.6rem;
+            display: flex; /* Pour aligner l'icône */
+            align-items: center;
+            justify-content: center;
+        }
+        #sidebar .sidebar-header h3 i {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+
+        #sidebar ul.components {
+            padding: 0;
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        #sidebar ul.components li {
+            margin-bottom: 8px; /* Espacement ajusté */
+        }
+
+        #sidebar ul.components li a {
+            padding: 12px 15px; /* Ajusté */
+            font-size: 1.0em;
+            display: flex;
+            align-items: center;
+            color: var(--secondary-text); /* Couleur de texte plus claire */
+            text-decoration: none;
+            border-radius: var(--border-radius-md);
+            transition: all 0.2s ease;
+        }
+
+        #sidebar ul.components li a i {
+            margin-right: 12px; /* Espacement icône-texte */
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        #sidebar ul.components li a:hover {
+            background: rgba(255, 255, 255, 0.15); /* Effet de survol léger */
+            color: var(--primary-text);
+            transform: translateX(3px); /* Effet subtil */
+        }
+
+        #sidebar ul.components li.active > a, a[aria-expanded="true"] {
+            color: var(--accent-purple); /* Texte violet vif pour l'actif */
+            background: var(--card-bg); /* Fond blanc pour l'actif */
+            font-weight: 600;
+            box-shadow: 0 4px 10px var(--shadow-light); /* Ombre douce */
+        }
+
+        /* Main Content */
+        #content {
+            width: 100%;
+            padding: 25px; /* Ajusté */
+            min-height: 100vh;
+            transition: all 0.4s ease-in-out;
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            box-sizing: border-box;
+        }
+
+        #content.active {
+            margin-left: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius-lg); /* Plus arrondi */
+            box-shadow: 0 4px 12px var(--shadow-light); /* Ombre plus douce */
+            margin-bottom: 25px;
+            padding: 12px 20px; /* Plus compact */
+            height: var(--header-height); /* Hauteur fixe */
+            align-items: center;
+            display: flex;
+        }
+
+        .navbar-brand {
+            font-weight: 600;
+            color: #333; /* Couleur de texte neutre pour la marque */
+            font-size: 1.3rem;
+        }
+        
+        /* General Card Styles */
+        .rh-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius-xl); /* Très arrondis, comme l'image */
+            box-shadow: 0 8px 25px var(--shadow-light); /* Ombre très douce et large */
+            padding: 30px; /* Ajusté */
+            margin-bottom: 25px; /* Ajusté */
+            animation: fadeInScale 0.6s ease-out; /* Animation plus rapide */
+            border: none; /* Pas de bordure visible pour un look plus "flottant" */
+        }
+
+        .rh-card h2 {
+            color: #333;
+            margin-bottom: 20px; /* Ajusté */
+            font-weight: 600;
+            font-size: 1.5rem; /* Ajusté */
+            border-bottom: none; /* Pas de ligne sous les titres de cartes */
+            padding-bottom: 0;
+        }
+
+        /* Summary Cards - Très important pour le look "flat" */
+        .summary-card {
+            background: var(--card-bg); /* Fond blanc */
+            color: #333; /* Texte sombre */
+            border-radius: var(--border-radius-xl); /* Très arrondis */
+            padding: 25px; /* Ajusté */
+            text-align: center;
+            box-shadow: 0 6px 20px var(--shadow-light); /* Ombre douce */
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px); /* Léger soulèvement */
+            box-shadow: 0 10px 30px var(--shadow-medium); /* Ombre légèrement plus forte au survol */
+        } */
+
+        .summary-card .icon {
+            font-size: 3rem; /* Icône un peu plus petite que la proposition précédente */
+            margin-bottom: 10px;
+            opacity: 0.8;
+            /* Couleurs d'icône spécifiques, vous devrez peut-être ajouter des classes ici ou des styles inline */
+            color: var(--accent-purple); /* Exemple */
+        }
+
+        .summary-card .value {
+            font-size: 2.8rem; /* Valeur plus grande */
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 5px;
+            color: #333; /* S'assurer que la valeur est bien visible */
+        }
+
+        .summary-card .label {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            text-transform: none; /* Pas de majuscules pour les labels de cartes récapitulatives */
+            letter-spacing: normal;
+            color: #666; /* Texte plus clair pour le label */
+        }
+
+        /* List Group Items */
+        .list-group-item {
+            border-radius: var(--border-radius-md);
+            margin-bottom: 8px; /* Ajusté */
+            border: none; /* Pas de bordure directe */
+            background-color: var(--card-bg); /* Fond blanc par défaut */
+            box-shadow: 0 2px 8px var(--shadow-light); /* Ombre très légère */
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px; /* Ajusté */
+        }
+
+        .list-group-item:hover {
+            background-color: var(--background-main); /* Léger changement de fond au survol */
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px var(--shadow-light);
+        }
+
+        /* Alerts - Si vous avez des messages */
+        .alert {
+            border-radius: var(--border-radius-md);
+            margin-bottom: 20px;
+            font-weight: 500;
+            padding: 12px 18px;
+            font-size: 1em;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); /* Ombre douce pour les alertes */
+        }
+
+        /* Chart Specific Styles */
+        .chart-container {
+            position: relative;
+            height: 320px; /* Ajusté */
+            width: 100%;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius-xl); /* Très arrondis */
+            box-shadow: 0 8px 25px var(--shadow-light);
+            padding: 25px; /* Ajusté */
+            border: none;
+        }
+        
+        .chart-container canvas {
+            max-height: 100%;
+        }
+
+        /* Animation CSS */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+                position: fixed;
+                height: 100vh;
+                z-index: 1000;
+                box-shadow: 3px 0 10px rgba(0, 0, 0, 0.2);
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #content {
+                width: 100%;
+                margin-left: 0;
+                padding: 15px; /* Moins de padding sur petits écrans */
+            }
+            #sidebarCollapse {
+                display: block;
+            }
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                width: 100%;
+                height: 100%;
+                top: 0;
+                left: 0;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+            }
+            .sidebar-overlay.active {
+                display: block;
+            }
+            .navbar-brand.ms-auto {
+                margin-left: auto !important;
+                margin-right: 0 !important;
+            }
+        }
+
+        #sidebarCollapse {
+            display: none;
+            background: none;
+            border: none;
+            color: #666; /* Couleur neutre pour le bouton burger */
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 0;
+            margin-right: 15px; /* Espacement du bouton burger */
+        }
+        
+        /* Logout button styling */
+        .logout-btn-container {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .logout-btn-container button {
+            background: none;
+            border: none;
+            color: var(--secondary-text); /* Texte plus clair */
+            cursor: pointer;
+            padding: 10px 15px;
+            font-size: 1em;
+            display: flex; /* Pour aligner l'icône */
+            align-items: center;
+            width: 100%;
+            text-align: left;
+            border-radius: var(--border-radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn-container button i {
+            margin-right: 10px;
+            opacity: 0.9;
+        }
+
+        .logout-btn-container button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary-text);
+            transform: translateX(3px);
+        }
+
+        /* Customization for the "Congratulations John" banner */
+        .congratulations-banner {
+            background: linear-gradient(90deg, #6A11CB 0%, #2575FC 100%); /* Dégradé de la sidebar */
+            color: white;
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .congratulations-banner h4 {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.5rem;
+        }
+        .congratulations-banner p {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+        .congratulations-banner .banner-icon {
+            font-size: 3rem;
+            opacity: 0.7;
+        }
+        
+        /* Adjust Chart.js colors to match image aesthetic */
+        /* These will be handled in the JS section below with specific RGBA values */
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-chart-line"></i>ORMada Rh</h3> </div>
+
+            <ul class="list-unstyled components">
+                <li class="active">
+                    <a href="{% url 'rh_dashboard' %}"><i class="fas fa-home"></i> Dashboard</a> </li>
+                <li>
+                    <a href="{% url 'employe_list' %}"><i class="fas fa-users"></i> Employers</a> </li>
+                <li>
+                    <a href="{% url 'departement_list' %}"><i class="fas fa-building"></i> Départements</a>
+                </li>
+                <li>
+                    <a href="{% url 'pointage_list' %}"><i class="fas fa-clock"></i> Pointages</a>
+                </li>
+                <li>
+                    <a href="{% url 'conge_list' %}"><i class="fas fa-calendar-alt"></i> Congés</a>
+                </li>
+                <li>
+                    <a href="{% url 'permission_list' %}"><i class="fas fa-user-check"></i> Permissions</a>
+                </li>
+                <li>
+                    <a href="{% url 'recuperation_list' %}"><i class="fas fa-hourglass-half"></i> Récupérations</a>
+                </li>
+                
+                {% comment %}
+                    <li>
+                    <a href="{% url 'etatsalaire_list' %}"><i class="fas fa-money-bill-wave"></i> États de Salaire</a>
+                </li>
+                {% endcomment %}
+                    
+                
+            </ul>
+            <div class="logout-btn-container">
+                {% if user.is_authenticated %}
+                    <form action="{% url 'rh_logout' %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">
+                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </nav>
+
+        <div id="content">
+            
+            {% comment %}
+                <nav class="navbar navbar-expand-lg navbar-light">
+                    <div class="container-fluid">
+                        <button type="button" id="sidebarCollapse" class="btn">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <a class="navbar-brand ms-auto" href="#">Bienvenue, {{ user.username }} !</a>
+                    </div>
+                </nav>
+            {% endcomment %}
+                
+           
+
+            <div class="congratulations-banner">
+                <div>
+                    <h4>Gestion des Ressources Humaines</h4>
+                    <p>Bienvenue, M./Mme {{ user.username }} </p>
+                </div>
+                <div class="banner-icon">
+                <i class="fas fa-trophy"></i> </div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block content %}
+                <div class="row mb-4">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="summary-card total-employees">
+                            <div class="icon" style="color: var(--accent-purple);"><i class="fas fa-users"></i></div>
+                            <div class="value">{% if total_employees %}{{ total_employees }}{% else %}250{% endif %}</div>
+                            <div class="label">Total Employés</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="summary-card">
+                            <div class="icon" style="color: var(--accent-orange);"><i class="fas fa-user-tie"></i></div>
+                            <div class="value">{% if new_hires_month %}{{ new_hires_month }}{% else %}12{% endif %}</div>
+                            <div class="label">Nouvelles Recrues (Mois)</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="summary-card">
+                            <div class="icon" style="color: var(--accent-green);"><i class="fas fa-calendar-check"></i></div>
+                            <div class="value">{% if approved_leaves %}{{ approved_leaves }}{% else %}35{% endif %}</div>
+                            <div class="label">Congés Approuvés</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="summary-card">
+                            <div class="icon" style="color: #6C757D;"><i class="fas fa-hourglass-start"></i></div>
+                            <div class="value">{% if pending_permissions %}{{ pending_permissions }}{% else %}7{% endif %}</div>
+                            <div class="label">Permissions en Attente</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="rh-card">
+                            <h2>Statut des Congés</h2>
+                            <div class="chart-container">
+                                <canvas id="congeStatusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-4">
+                        <div class="rh-card">
+                            <h2>Statut des Permissions</h2>
+                            <div class="chart-container">
+                                <canvas id="permissionStatusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="rh-card">
+                            <h2>Activités Récentes</h2>
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Demande de congé de Jean Dupont
+                                    <span class="badge bg-warning rounded-pill">En attente</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Nouvel employé: Marie Curie
+                                    <span class="badge bg-success rounded-pill">Actif</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Salaire de Février généré
+                                    <span class="badge bg-primary rounded-pill">Terminé</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+            {% endblock content %}
+                
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eOzr0/pGqFw" crossorigin="anonymous"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle for smaller screens
+            var sidebar = document.getElementById('sidebar');
+            var sidebarCollapse = document.getElementById('sidebarCollapse');
+            var content = document.getElementById('content');
+            var body = document.body;
+
+            sidebarCollapse.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                content.classList.toggle('active');
+                if (sidebar.classList.contains('active')) {
+                    var overlay = document.createElement('div');
+                    overlay.classList.add('sidebar-overlay');
+                    body.appendChild(overlay);
+                    overlay.addEventListener('click', function() {
+                        sidebar.classList.remove('active');
+                        content.classList.remove('active');
+                        this.remove();
+                    });
+                } else {
+                    var existingOverlay = document.querySelector('.sidebar-overlay');
+                    if (existingOverlay) {
+                        existingOverlay.remove();
+                    }
+                }
+            });
+
+            // --- Initialisation des graphiques Chart.js ---
+            // Données pour le graphique des congés
+            const congeLabels = JSON.parse('{{ conge_chart_labels|escapejs }}');
+            const congeData = JSON.parse('{{ conge_chart_data|escapejs }}');
+            const congeCtx = document.getElementById('congeStatusChart').getContext('2d');
+            new Chart(congeCtx, {
+                type: 'bar',
+                data: {
+                    labels: congeLabels,
+                    datasets: [{
+                        label: 'Nombre de Congés',
+                        data: congeData,
+                        backgroundColor: [
+                            'rgba(142, 45, 226, 0.7)',   // Violet de l'image
+                            'rgba(255, 107, 107, 0.7)',   // Orange/rouge de l'image
+                            'rgba(0, 191, 99, 0.7)',   // Vert de l'image
+                            'rgba(150, 150, 150, 0.7)'  // Gris pour Annulé
+                        ],
+                        borderColor: [
+                            'rgba(142, 45, 226, 1)',
+                            'rgba(255, 107, 107, 1)',
+                            'rgba(0, 191, 99, 1)',
+                            'rgba(150, 150, 150, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 5, /* Bords arrondis pour les barres */
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: '#666', /* Couleur de texte des axes */
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)', /* Lignes de grille très claires */
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#666',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                display: false, /* Cache les lignes de grille verticales */
+                                drawBorder: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(50,50,50,0.9)',
+                            bodyColor: 'white',
+                            titleColor: 'white',
+                            padding: 10,
+                            displayColors: false, /* Cache les petites boîtes de couleur dans le tooltip */
+                            cornerRadius: 5,
+                        }
+                    }
+                }
+            });
+
+            // Données pour le graphique des permissions
+            const permissionLabels = JSON.parse('{{ permission_chart_labels|escapejs }}');
+            const permissionData = JSON.parse('{{ permission_chart_data|escapejs }}');
+            const permissionCtx = document.getElementById('permissionStatusChart').getContext('2d');
+            new Chart(permissionCtx, {
+                type: 'doughnut', /* Utilisé un doughnut chart pour ressembler à l'image */
+                data: {
+                    labels: permissionLabels,
+                    datasets: [{
+                        label: 'Statut des Permissions',
+                        data: permissionData,
+                        backgroundColor: [
+                            'rgba(0, 191, 99, 0.8)',    // Vert
+                            'rgba(255, 107, 107, 0.8)',   // Orange/rouge
+                            'rgba(142, 45, 226, 0.8)'    // Violet
+                        ],
+                        borderColor: 'white', /* Bordure blanche entre les sections */
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%', /* Épaisseur du doughnut */
+                    plugins: {
+                        legend: {
+                            display: true, /* Afficher la légende pour un doughnut */
+                            position: 'bottom',
+                            labels: {
+                                color: '#666',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(50,50,50,0.9)',
+                            bodyColor: 'white',
+                            titleColor: 'white',
+                            padding: 10,
+                            cornerRadius: 5,
+                        }
+                    }
+                }
+            });
+
+            // Pour les données du graphique en étoile (Radar Chart) de l'image, vous devrez ajouter un autre canvas et les données nécessaires.
+            // Exemple (non inclus dans le code ci-dessus, mais pour référence) :
+             const radarCtx = document.getElementById('salesRadarChart').getContext('2d');
+             new Chart(radarCtx, {
+                 type: 'radar',
+                 data: {
+                     labels: ['Communication', 'Leadership', 'Tech Skills', 'Teamwork', 'Problem Solving'],
+                    datasets: [{
+                         label: 'Performance Employé',
+                         data: [90, 75, 80, 85, 70],
+                         backgroundColor: 'rgba(142, 45, 226, 0.2)',
+                         borderColor: 'rgba(142, 45, 226, 1)',
+                         pointBackgroundColor: 'rgba(142, 45, 226, 1)',
+                         pointBorderColor: '#fff',
+                         pointHoverBackgroundColor: '#fff',
+                         pointHoverBorderColor: 'rgba(142, 45, 226, 1)'
+                    }]
+                 },
+                 options: {
+                     responsive: true,
+                    maintainAspectRatio: false,
+                     scales: {
+                         r: {
+                             angleLines: {
+                                 color: 'rgba(0, 0, 0, 0.1)'
+                             },
+                             grid: {
+                                 color: 'rgba(0, 0, 0, 0.1)'
+                             },
+                             pointLabels: {
+                                color: '#333'
+                            },
+                            ticks: {
+                                display: false // Masque les graduations numériques
+                            }
+                       }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends "rh_app/base.html" %}
+
+
+{% block content %}
+    <style>
+
+        /* Animation CSS */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="rh-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Détails de l'État de Salaire</h2>
+                        <div>
+                            <a href="{% url 'etatsalaire_update' etat_salaire.pk %}" class="btn btn-primary btn-action">Modifier</a>
+                            <a href="{% url 'generate_payslip_pdf' etat_salaire.pk %}" class="btn btn-success btn-action" target="_blank">Télécharger Fiche de Paie (PDF)</a> {# Nouveau bouton pour PDF #}
+                            <a href="{% url 'etatsalaire_list' %}" class="btn btn-secondary btn-action">Retour à la liste</a>
+                        </div>
+                    </div>
+
+                    <!-- Affichage des messages Django -->
+                    {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if etat_salaire %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-item"><strong>Employé:</strong> <span>{{ etat_salaire.employe.nom }} {{ etat_salaire.employe.prenom }} ({{ etat_salaire.employe.matricule }})</span></div>
+                                <div class="detail-item"><strong>Période de Paie:</strong> <span>{{ etat_salaire.periode_paie|date:"F Y" }}</span></div>
+                                <div class="detail-item"><strong>Date de Paiement:</strong> <span>{{ etat_salaire.date_paiement|date:"d/m/Y" }}</span></div>
+                                <div class="detail-item"><strong>Salaire Brut:</strong> <span>{{ etat_salaire.salaire_brut|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Primes:</strong> <span>{{ etat_salaire.primes|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Heures Supp. Payées:</strong> <span>{{ etat_salaire.heures_supp_payees|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Avantages en Nature:</strong> <span>{{ etat_salaire.avantages_nature|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                            </div>
+                            <div class="col-md-6">
+                                <div class="detail-item"><strong>Cotisations Sociales:</strong> <span>{{ etat_salaire.cotisations_sociales|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Impôts:</strong> <span>{{ etat_salaire.impots|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Déductions Diverses:</strong> <span>{{ etat_salaire.deductions_diverses|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Salaire Net:</strong> <span>{{ etat_salaire.salaire_net|floatformat:2 }} Ar</span></div> {# Devise ajoutée #}
+                                <div class="detail-item"><strong>Jours Congé Sans Solde:</strong> <span>{{ etat_salaire.nombre_jours_conge_sans_solde|floatformat:1 }} jours</span></div>
+                                <div class="detail-item"><strong>Heures Permissions:</strong> <span>{{ etat_salaire.nombre_heures_permissions|floatformat:2 }} heures</span></div>
+                                <div class="detail-item"><strong>Heures Absence Non Justifiée:</strong> <span>{{ etat_salaire.heures_absence_non_justifiee|floatformat:2 }} heures</span></div>
+                                <div class="detail-item"><strong>Généré par:</strong> <span>{{ etat_salaire.genere_par.username|default:"N/A" }}</span></div>
+                                <div class="detail-item"><strong>Date de Génération:</strong> <span>{{ etat_salaire.date_generation|date:"d/m/Y H:i" }}</span></div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning text-center" role="alert">
+                            Les détails de cet état de salaire ne sont pas disponibles.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

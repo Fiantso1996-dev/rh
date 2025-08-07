@@ -1,0 +1,44 @@
+{% extends "rh_app/base.html" %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="rh-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Détails du Département</h2>
+                        <div>
+                            <a href="{% url 'departement_update' departement.pk %}" class="btn btn-primary btn-action">Modifier</a>
+                            <a href="{% url 'departement_list' %}" class="btn btn-secondary btn-action">Retour à la liste</a>
+                        </div>
+                    </div>
+
+                    <!-- Affichage des messages Django -->
+                    {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if departement %}
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="detail-item"><strong>Nom du Département:</strong> <span>{{ departement.nom }}</span></div>
+                                <div class="detail-item"><strong>Description:</strong> <span>{{ departement.description|default:"N/A" }}</span></div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning text-center" role="alert">
+                            Les détails de ce département ne sont pas disponibles.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

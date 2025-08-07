@@ -1,0 +1,100 @@
+{% extends "rh_app/base.html" %}
+
+{% block content %}
+<main class="container-fluid py-4">
+    {% if messages %}
+        <section aria-label="Messages système">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer l'alerte"></button>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    <section class="rh-card mb-4" aria-labelledby="dashboard-overview-heading">
+        <h2 id="dashboard-overview-heading">Aperçu du Tableau de Bord</h2>
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="summary-card text-center">
+                    <div class="icon"><i class="fas fa-users" aria-hidden="true"></i></div>
+                    <div class="value fw-bold">{{ total_employes }}</div>
+                    <div class="label text-muted">Total Employés</div>
+                </div>
+            </div>
+            
+            <div class="col-6 col-md-3">
+                <div class="summary-card bg-success text-white text-center">
+                    <div class="icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></div>
+                    <div class="value fw-bold">{{ conges_en_attente }}</div>
+                    <div class="label text-muted">Congés en Attente</div>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="summary-card bg-warning text-dark text-center">
+                    <div class="icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
+                    <div class="value fw-bold">{{ pointages_du_jour }}</div>
+                    <div class="label text-muted">Pointages du Jour</div>
+                </div>
+            </div>
+            
+            <div class="col-6 col-md-3">
+                <div class="summary-card bg-info text-white text-center">
+                    <div class="icon"><i class="fas fa-money-bill-wave" aria-hidden="true"></i></div>
+                    <div class="value fw-bold">{{ salaires_a_traiter }}</div>
+                    <div class="label text-muted">Salaires du Mois</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="row">
+        
+        <div class="col-lg-6 mb-4">
+            <div class="rh-card">
+                <h2>Activités Récentes</h2>
+                <ul class="list-group list-group-flush">
+                    {% for activite in activites_recentes %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="{{ activite.icone }} me-2 text-{{ activite.couleur }}" aria-hidden="true"></i>
+                            {{ activite.texte }}
+                        </div>
+                        <small class="text-muted">{{ activite.temps }}</small>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-center text-muted">Aucune activité récente.</li>
+                    {% endfor %}
+                </ul>
+                <a href="#" class="btn btn-outline-primary mt-3 w-100">Voir toutes les activités</a>
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="rh-card">
+                <h2>Liens Rapides</h2>
+                <div class="list-group">
+                    <a href="{% url 'employe_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-user-plus me-3" aria-hidden="true"></i> Ajouter un nouvel employé
+                    </a>
+                    <a href="{% url 'conge_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-calendar-plus me-3" aria-hidden="true"></i> Soumettre une demande de congé
+                    </a>
+                    <a href="{% url 'pointage_create' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-clock me-3" aria-hidden="true"></i> Enregistrer un pointage manuel
+                    </a>
+                    <a href="{% url 'etatsalaire_list' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-calculator me-3" aria-hidden="true"></i> Gérer les fiches de paie
+                    </a>
+                    <a href="{% url 'rh_dashboard' %}" class="list-group-item list-group-item-action d-flex align-items-center">
+                        <i class="fas fa-chart-line me-3" aria-hidden="true"></i> Voir les statistiques RH
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

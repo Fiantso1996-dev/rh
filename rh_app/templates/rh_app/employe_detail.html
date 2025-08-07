@@ -1,0 +1,69 @@
+{% extends 'rh_app/base.html' %}
+
+{% block content %}
+    <body>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="rh-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Détails de l'Employé</h2>
+                        <div>
+                            <a href="{% url 'employe_update' employe.pk %}" class="btn btn-primary btn-action">Modifier</a>
+                            <a href="{% url 'employe_qrcode_png' employe.pk %}" class="btn btn-info btn-action" download>Télécharger QR Code</a>
+                            <a href="{% url 'generate_barcode' employe.pk %}" class="btn btn-secondary btn-action">Générer Code-barres</a>
+                        </div>
+                    </div>
+
+                    {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if employe %}
+                        <div class="row">
+                            <div class="col-md-12 text-center mb-4">
+                                {% if employe.photo_profil %}
+                                    <img src="{{ employe.photo_profil.url }}" alt="Photo de profil de {{ employe.nom }} {{ employe.prenom }}" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/150" alt="Pas de photo" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="detail-item"><strong>Matricule:</strong> <span>{{ employe.matricule }}</span></div>
+                                <div class="detail-item"><strong>Nom:</strong> <span>{{ employe.nom }}</span></div>
+                                <div class="detail-item"><strong>Prénom:</strong> <span>{{ employe.prenom }}</span></div>
+                                <div class="detail-item"><strong>Date de Naissance:</strong> <span>{{ employe.date_naissance|date:"d/m/Y" }}</span></div>
+                                <div class="detail-item"><strong>Adresse:</strong> <span>{{ employe.adresse|default:"N/A" }}</span></div>
+                                <div class="detail-item"><strong>Téléphone:</strong> <span>{{ employe.telephone|default:"N/A" }}</span></div>
+                                <div class="detail-item"><strong>Email Personnel:</strong> <span>{{ employe.email_personnel|default:"N/A" }}</span></div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="detail-item"><strong>Date d'Embauche:</strong> <span>{{ employe.date_embauche|date:"d/m/Y" }}</span></div>
+                                <div class="detail-item"><strong>Poste:</strong> <span>{{ employe.poste }}</span></div>
+                                <div class="detail-item"><strong>Département:</strong> <span>{{ employe.departement.nom|default:"N/A" }}</span></div>
+                                <div class="detail-item"><strong>Type de Contrat:</strong> <span>{{ employe.get_type_contrat_display }}</span></div>
+                                <div class="detail-item"><strong>Statut:</strong> <span>{{ employe.get_statut_display }}</span></div>
+                                <div class="detail-item"><strong>Code-barres ID:</strong> <span>{{ employe.code_barres_id|default:"N/A" }}</span></div>
+                                <div class="detail-item"><strong>Salaire de Base:</strong> <span>{{ employe.salaire_base_mensuel }}</span></div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning text-center" role="alert">
+                            Les détails de cet employé ne sont pas disponibles.
+                        </div>
+                    {% endif %}
+                    <a href="{% url 'employe_list' %}" class="btn btn-danger btn-action" style="margin-left: 650px;">Retour à la liste</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    </body>
+{% endblock %}

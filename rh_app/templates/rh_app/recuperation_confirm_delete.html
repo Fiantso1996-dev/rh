@@ -1,0 +1,50 @@
+{% extends "rh_app/base.html" %}
+
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="rh-card text-center">
+                    <h2>Confirmer la Suppression</h2>
+                    <p class="mb-4">Êtes-vous sûr de vouloir supprimer la récupération suivante ? Cette action est irréversible.</p>
+                    
+                    <!-- Affichage des messages Django -->
+                    {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if recuperation %}
+                        <div class="text-start mb-4">
+                            <div class="detail-item"><strong>Employé:</strong> <span>{{ recuperation.employe.nom }} {{ recuperation.employe.prenom }} ({{ recuperation.employe.matricule }})</span></div>
+                            <div class="detail-item"><strong>Date des Heures Supp.:</strong> <span>{{ recuperation.date_heures_supp|date:"d/m/Y" }}</span></div>
+                            <div class="detail-item"><strong>Nombre d'Heures Supp.:</strong> <span>{{ recuperation.nombre_heures_supp|floatformat:2 }} heures</span></div>
+                            <div class="detail-item"><strong>Type de Compensation:</strong> <span>{{ recuperation.get_type_compensation_display }}</span></div>
+                            <div class="detail-item"><strong>Statut:</strong> <span>{{ recuperation.get_statut_display }}</span></div>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %} <!-- Jeton CSRF pour la sécurité de Django -->
+                            <button type="submit" class="btn btn-danger btn-action">Confirmer la suppression</button>
+                            <a href="{% url 'recuperation_detail' recuperation.pk %}" class="btn btn-secondary btn-action">Annuler</a>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            La récupération à supprimer n'a pas été trouvée.
+                        </div>
+                        <a href="{% url 'recuperation_list' %}" class="btn btn-secondary btn-action mt-3">Retour à la liste des récupérations</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
+    

@@ -1,0 +1,134 @@
+{% extends "rh_app/base.html" %}
+{% load static %}
+
+
+{% block content %}
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+        .print-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .header-info {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .header-info p {
+            margin: 0;
+            line-height: 1.6;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table thead {
+            background-color: #34495e;
+            color: #fff;
+        }
+        .table th, .table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .table tbody tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        .no-print {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .print-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .print-button:hover {
+            background-color: #2980b9;
+        }
+        
+        /* Styles spécifiques pour l'impression */
+        @media print {
+            body {
+                background-color: #fff !important;
+            }
+            .print-container {
+                box-shadow: none;
+                border: none;
+                margin: 0;
+                padding: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-container">
+        <h1 class="text-center mb-4">Rapport de Pointage</h1>
+        
+        <div class="header-info">
+            <h3>Informations de l'employé</h3>
+            <p><strong>Nom :</strong> {{ employe.nom }} {{ employe.prenom }}</p>
+            <p><strong>Matricule :</strong> {{ employe.matricule }}</p>
+            <p><strong>Poste :</strong> {{ employe.poste }}</p>
+        </div>
+        
+        <hr>
+        
+        <h2>Détails des pointages</h2>
+        
+        {% if pointages %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Heure d'entrée</th>
+                            <th>Heure de sortie</th>
+                            <th>Heures travaillées</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pointage in pointages %}
+                            <tr>
+                                <td>{{ pointage.date_pointage|date:"d/m/Y" }}</td>
+                                <td>{{ pointage.heure_entree|time:"H:i" }}</td>
+                                <td>{{ pointage.heure_sortie|time:"H:i"|default:"N/A" }}</td>
+                                <td>{{ pointage.heures_travaillees|floatformat:2 }} </td>
+                                <td>{{ pointage.get_type_pointage_display }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-warning text-center" role="alert">
+                Aucun pointage n'a été trouvé pour cet employé.
+            </div>
+        {% endif %}
+        
+        <div class="no-print">
+            <button class="print-button" onclick="window.print()">Imprimer ce rapport</button>
+        </div>
+    </div>
+{% endblock content %}

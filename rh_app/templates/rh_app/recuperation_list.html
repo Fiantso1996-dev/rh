@@ -1,0 +1,106 @@
+{% extends "rh_app/base.html" %}
+
+{% block content %}
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+                        <h2 class="h4">Liste des Récupérations</h2>
+                        <a href="{% url 'recuperation_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i> Déclarer une récupération
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    <i class="fas {% if message.tags == 'success' %}fa-check-circle{% elif message.tags == 'warning' %}fa-exclamation-triangle{% elif message.tags == 'danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        {% if recuperations %}
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped table-hover mb-4">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Employé</th>
+                                            <th>Date Heures Supp.</th>
+                                            <th>Heures Supp.</th>
+                                            <th>Compensation</th>
+                                            <th>Statut</th>
+                                            <th>Date Récup. Prise</th>
+                                            <th>Heures Récup.</th>
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for recuperation in recuperations %}
+                                            <tr>
+                                                <td>{{ recuperation.employe.nom }} {{ recuperation.employe.prenom }}</td>
+                                                <td>{{ recuperation.date_heures_supp|date:"d/m/Y" }}</td>
+                                                <td>{{ recuperation.nombre_heures_supp|floatformat:2 }}</td>
+                                                <td>{{ recuperation.get_type_compensation_display }}</td>
+                                                <td>
+                                                    <span class="badge bg-{% if recuperation.statut == 'En attente' %}secondary{% elif recuperation.statut == 'Approuvé' %}success{% elif recuperation.statut == 'Refusé' %}danger{% endif %}">
+                                                        {{ recuperation.get_statut_display }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ recuperation.date_recuperation_prise|date:"d/m/Y"|default:"N/A" }}</td>
+                                                <td>{{ recuperation.heures_recuperees|floatformat:2 }}</td>
+                                                <td class="text-center">
+                                                    <div class="btn-group" role="group" aria-label="Actions">
+                                                        <a href="{% url 'recuperation_detail' recuperation.pk %}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" title="Détails">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a href="{% url 'recuperation_update' recuperation.pk %}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Modifier">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a href="{% url 'recuperation_delete' recuperation.pk %}" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Supprimer">
+                                                            <i class="fas fa-trash-alt"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {% if is_paginated %}
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination justify-content-center mt-4">
+                                        {% if page_obj.has_previous %}
+                                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a></li>
+                                        {% endif %}
+
+                                        {% for i in paginator.page_range %}
+                                            {% if page_obj.number == i %}
+                                                <li class="page-item active" aria-current="page"><span class="page-link">{{ i }}</span></li>
+                                            {% else %}
+                                                <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        {% if page_obj.has_next %}
+                                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+                                        {% endif %}
+                                    </ul>
+                                </nav>
+                            {% endif %}
+
+                        {% else %}
+                            <div class="alert alert-info text-center" role="alert">
+                                <i class="fas fa-info-circle me-2"></i> Aucune récupération n'est enregistrée pour le moment.
+                                <a href="{% url 'recuperation_create' %}" class="alert-link">Cliquez ici pour en déclarer une.</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

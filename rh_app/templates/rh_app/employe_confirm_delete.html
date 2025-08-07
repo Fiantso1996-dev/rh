@@ -1,0 +1,47 @@
+{% extends 'rh_app/base.html' %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="rh-card text-center">
+                    <h2>Confirmer la Suppression</h2>
+                    <p class="mb-4">Êtes-vous sûr de vouloir supprimer l'employé suivant ? Cette action est irréversible.</p>
+                    
+                    <!-- Affichage des messages Django -->
+                    {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if employe %}
+                        <div class="text-start mb-4">
+                            <div class="detail-item"><strong>Matricule:</strong> <span>{{ employe.matricule }}</span></div>
+                            <div class="detail-item"><strong>Nom:</strong> <span>{{ employe.nom }}</span></div>
+                            <div class="detail-item"><strong>Prénom:</strong> <span>{{ employe.prenom }}</span></div>
+                            <div class="detail-item"><strong>Poste:</strong> <span>{{ employe.poste }}</span></div>
+                            <div class="detail-item"><strong>Département:</strong> <span>{{ employe.departement.nom|default:"N/A" }}</span></div>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %} <!-- Jeton CSRF pour la sécurité de Django -->
+                            <button type="submit" class="btn btn-danger btn-action">Confirmer la suppression</button>
+                            <a href="{% url 'employe_detail' employe.pk %}" class="btn btn-secondary btn-action">Annuler</a>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            L'employé à supprimer n'a pas été trouvé.
+                        </div>
+                        <a href="{% url 'employe_list' %}" class="btn btn-secondary btn-action mt-3">Retour à la liste des employés</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock  %}

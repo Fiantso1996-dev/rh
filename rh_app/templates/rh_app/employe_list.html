@@ -1,0 +1,145 @@
+{% extends "rh_app/base.html" %}
+
+{% block content %}
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+                        <h2 class="h4">Liste des Employés</h2>
+                        <a href="{% url 'employe_create' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i> Ajouter un employé
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <div class="card card-body bg-light mb-4 shadow-sm">
+                            <form method="GET">
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-md-5">
+                                        <label for="search_query" class="form-label">Rechercher</label>
+                                        <input type="text" name="search_query" id="search_query" placeholder="Rechercher par nom..." class="form-control" value="{{ request.GET.search_query }}">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="departement" class="form-label">Département</label>
+                                        <select name="departement" id="departement" class="form-select">
+                                            <option value="">Toutes les catégories</option>
+                                            {% for departement in departements %}
+                                                <option value="{{ departement.id }}" {% if request.GET.departement|stringformat:"s" == departement.id|stringformat:"s" %}selected{% endif %}>
+                                                    {{ departement.nom }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 d-grid d-flex">
+                                        <button type="submit" class="btn btn-primary flex-grow-1 me-2">
+                                            <i class="fas fa-filter me-2"></i> Filtrer
+                                        </button>
+                                        {% if request.GET.search_query or request.GET.departement %}
+                                            <a href="{% url 'employe_list' %}" class="btn btn-outline-secondary flex-grow-1">
+                                                <i class="fas fa-times me-2"></i> Réinitialiser
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        {% if employes %}
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped table-hover mb-4">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Matricule</th>
+                                            <th>Nom</th>
+                                            <th>Prénom</th>
+                                            <th>Poste</th>
+                                            <th>Département</th>
+                                            {% comment %} <th>Statut</th> {% endcomment %}
+                                            <th class="text-center">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for employe in employes %}
+                                            <tr>
+                                                <td>{{ employe.matricule }}</td>
+                                                <td>{{ employe.nom }}</td>
+                                                <td>{{ employe.prenom }}</td>
+                                                <td>{{ employe.poste }}</td>
+                                                <td>{{ employe.departement.nom|default:"N/A" }}</td>
+                                                {% comment %} <td>
+                                                    <span class="badge bg-{{ employe.statut|lower|slice:'0:7'|default:'danger' }}">
+                                                        {{ employe.statut }}
+                                                    </span>
+                                                </td> {% endcomment %}
+                                                {% comment %} <td>
+                                                    <span class="badge bg-primary">
+                                                        {{ employe.statut }}
+                                                    </span>
+                                                </td> {% endcomment %}
+                                                <td class="text-center">
+                                                    <div class="btn-group" role="group" aria-label="Actions">
+                                                        <a href="{% url 'employe_detail' employe.pk %}" class="btn btn-info btn-sm" data-bs-toggle="tooltip" title="Détails">
+                                                            <i class="fas fa-eye"></i>
+                                                        </a>
+                                                        <a href="{% url 'employe_update' employe.pk %}" class="btn btn-warning btn-sm" data-bs-toggle="tooltip" title="Modifier">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                        <a href="{% url 'employe_delete' employe.pk %}" class="btn btn-danger btn-sm" data-bs-toggle="tooltip" title="Supprimer">
+                                                            <i class="fas fa-trash-alt"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {% if is_paginated %}
+                                <nav aria-label="Page navigation">
+                                    <ul class="pagination justify-content-center mt-4">
+                                        {% comment %} Construire la chaîne de requête en excluant le numéro de page {% endcomment %}
+                                        {% url 'employe_list' as employe_list_url %}
+                                        {% with request.GET.urlencode as query_string %}
+                                            {% with query_string|cut:'page=' as filtered_query %}
+                                                {% if page_obj.has_previous %}
+                                                    <li class="page-item"><a class="page-link" href="{{ employe_list_url }}?page={{ page_obj.previous_page_number }}&{{ filtered_query }}">Précédent</a></li>
+                                                {% endif %}
+
+                                                {% for i in paginator.page_range %}
+                                                    {% if page_obj.number == i %}
+                                                        <li class="page-item active" aria-current="page"><span class="page-link">{{ i }}</span></li>
+                                                    {% else %}
+                                                        <li class="page-item"><a class="page-link" href="{{ employe_list_url }}?page={{ i }}&{{ filtered_query }}">{{ i }}</a></li>
+                                                    {% endif %}
+                                                {% endfor %}
+
+                                                {% if page_obj.has_next %}
+                                                    <li class="page-item"><a class="page-link" href="{{ employe_list_url }}?page={{ page_obj.next_page_number }}&{{ filtered_query }}">Suivant</a></li>
+                                                {% endif %}
+                                            {% endwith %}
+                                        {% endwith %}
+                                    </ul>
+                                </nav>
+                            {% endif %}
+                        {% else %}
+                            <div class="alert alert-info text-center" role="alert">
+                                <i class="fas fa-info-circle me-2"></i> Aucun employé n'est enregistré pour le moment.
+                                <a href="{% url 'employe_create' %}" class="alert-link">Cliquez ici pour en ajouter un.</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

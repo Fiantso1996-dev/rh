@@ -1,0 +1,48 @@
+{% extends "rh_app/base.html" %}
+
+{% block content %}
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="rh-card text-center">
+                    <h2>Confirmer la Suppression</h2>
+                    <p class="mb-4">Êtes-vous sûr de vouloir supprimer la permission suivante ? Cette action est irréversible.</p>
+                    
+                    <!-- Affichage des messages Django -->
+                    {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if permission %}
+                        <div class="text-start mb-4">
+                            <div class="detail-item"><strong>Employé:</strong> <span>{{ permission.employe.nom }} {{ permission.employe.prenom }} ({{ permission.permission.matricule }})</span></div>
+                            <div class="detail-item"><strong>Date de Permission:</strong> <span>{{ permission.date_permission|date:"d/m/Y" }}</span></div>
+                            <div class="detail-item"><strong>Heure de Début:</strong> <span>{{ permission.heure_debut|time:"H:i" }}</span></div>
+                            <div class="detail-item"><strong>Heure de Fin:</strong> <span>{{ permission.heure_fin|time:"H:i" }}</span></div>
+                            <div class="detail-item"><strong>Motif:</strong> <span>{{ permission.motif|default:"N/A" }}</span></div>
+                            <div class="detail-item"><strong>Statut:</strong> <span>{{ permission.get_statut_display }}</span></div>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %} <!-- Jeton CSRF pour la sécurité de Django -->
+                            <button type="submit" class="btn btn-danger btn-action">Confirmer la suppression</button>
+                            <a href="{% url 'permission_detail' permission.pk %}" class="btn btn-secondary btn-action">Annuler</a>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            La permission à supprimer n'a pas été trouvée.
+                        </div>
+                        <a href="{% url 'permission_list' %}" class="btn btn-secondary btn-action mt-3">Retour à la liste des permissions</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
