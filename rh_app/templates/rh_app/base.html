@@ -416,14 +416,14 @@
                 <li>
                     <a href="{% url 'recuperation_list' %}"><i class="fas fa-hourglass-half"></i> Récupérations</a>
                 </li>
-                
                 {% comment %}
-                    <li>
-                    <a href="{% url 'etatsalaire_list' %}"><i class="fas fa-money-bill-wave"></i> États de Salaire</a>
+                <li>
+                    <a href="#"><i class="fas fa-money-bill-wave"></i>Employés travaillant aujourd'hui</a>
+                </li>
+                <li>
+                    <a href="{% url 'etatsalaire_list' %}"><i class="fas fa-money-bill-wave"></i>États de Salaire</a>
                 </li>
                 {% endcomment %}
-                    
-                
             </ul>
             <div class="logout-btn-container">
                 {% if user.is_authenticated %}

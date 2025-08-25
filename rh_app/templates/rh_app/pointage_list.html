@@ -29,18 +29,24 @@
                                         <label for="start_date" class="form-label">Date de début</label>
                                         <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request.GET.start_date }}">
                                     </div>
-                                    <div class="col-lg-2 col-md-6">
+                                    
+                                    {% comment %}
+                                         <div class="col-lg-2 col-md-6">
                                         <label for="start_time" class="form-label">Heure de début</label>
                                         <input type="time" class="form-control" id="start_time" name="start_time" value="{{ request.GET.start_time }}">
-                                    </div>
-                                    <div class="col-lg-3 col-md-6">
-                                        <label for="end_date" class="form-label">Date de fin</label>
-                                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ request.GET.end_date }}">
                                     </div>
                                     <div class="col-lg-2 col-md-6">
                                         <label for="end_time" class="form-label">Heure de fin</label>
                                         <input type="time" class="form-control" id="end_time" name="end_time" value="{{ request.GET.end_time }}">
                                     </div>
+                                    {% endcomment %}
+                                        
+                                   
+                                    <div class="col-lg-3 col-md-6">
+                                        <label for="end_date" class="form-label">Date de fin</label>
+                                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ request.GET.end_date }}">
+                                    </div>
+                                    
                                     <div class="col-lg-2 col-md-12 d-grid">
                                         <button type="submit" class="btn btn-primary">
                                             <i class="fas fa-filter me-2"></i> Filtrer

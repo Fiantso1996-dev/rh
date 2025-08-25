@@ -42,8 +42,12 @@ INSTALLED_APPS = [
     'crispy_forms',
     'widget_tweaks',
     'import_export',
-
+    #chat
+    'channels',
 ]
+
+#chat
+ASGI_APPLICATION = 'rh_app.asgi.application'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

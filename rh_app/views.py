@@ -1,4 +1,6 @@
 from datetime import timezone
+from datetime import datetime
+
 from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.views.generic import (
@@ -73,7 +75,7 @@ def api_pointage_scan(request):
                 Pointage.objects.create(
                     employe=employe,
                     date_pointage=today,
-                    heure_entree=timezone.now(),
+                    heure_entree=datetime.now(),
                     type_pointage=pointage_type
                 )
                 message = f"Pointage d'entrée ({pointage_type}) enregistré pour {employe.nom} {employe.prenom}."
@@ -90,7 +92,7 @@ def api_pointage_scan(request):
                 if not last_entry:
                     return JsonResponse({'error': f"Aucun pointage d'entrée actif trouvé pour {employe.nom} {employe.prenom} aujourd'hui."}, status=404)
                 
-                last_entry.heure_sortie = timezone.now()
+                last_entry.heure_sortie = datetime.now()
                 last_entry.save()
                 message = f"Pointage de sortie ({pointage_type}) enregistré pour {employe.nom} {employe.prenom}."
                 return JsonResponse({'message': message}, status=200)
@@ -202,7 +204,7 @@ class EmployeListView(LoginRequiredMixin, ListView):
     model = Employe
     template_name = 'rh_app/employe_list.html' # Chemin vers votre template HTML
     context_object_name = 'employes' # Nom de la variable utilisée dans le template
-    paginate_by = 6
+    paginate_by = 15
     # Nombre d'employés par page
 
     def get_queryset(self):
@@ -349,7 +351,7 @@ class PointageListView(LoginRequiredMixin, ListView):
     model = Pointage
     template_name = 'rh_app/pointage_list.html'
     context_object_name = 'pointages'
-    paginate_by = 6
+    paginate_by = 15
 
     def get_queryset(self):
         """
@@ -407,7 +409,7 @@ class CongeListView(LoginRequiredMixin, ListView):
     model = Conge
     template_name = 'rh_app/conge_list.html'
     context_object_name = 'conges'
-    paginate_by = 6
+    paginate_by = 15
 
     def get_queryset(self):
         """
@@ -472,7 +474,7 @@ class PermissionListView(LoginRequiredMixin, ListView):
     model = Permission
     template_name = 'rh_app/permission_list.html'
     context_object_name = 'permissions'
-    paginate_by = 6
+    paginate_by = 15
 
     def get_queryset(self):
         return Permission.objects.all().order_by('-date_demande')
@@ -524,7 +526,7 @@ class RecuperationListView(LoginRequiredMixin, ListView):
     model = Recuperation
     template_name = 'rh_app/recuperation_list.html'
     context_object_name = 'recuperations'
-    paginate_by = 6
+    paginate_by = 15
 
     def get_queryset(self):
         return Recuperation.objects.all().order_by('-date_demande')
@@ -576,7 +578,7 @@ class EtatDeSalaireListView(LoginRequiredMixin, ListView):
     model = EtatDeSalaire
     template_name = 'rh_app/etatsalaire_list.html'
     context_object_name = 'etats_salaire'
-    paginate_by = 6
+    paginate_by = 15
 
     def get_queryset(self):
         """
@@ -874,7 +876,7 @@ class PointageListView(ListView):
     model = Pointage
     template_name = 'rh_app/pointage_list.html'
     context_object_name = 'pointages'
-    paginate_by = 6
+    paginate_by = 15
 
     def get_queryset(self):
         queryset = super().get_queryset()

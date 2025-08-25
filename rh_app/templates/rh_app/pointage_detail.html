@@ -36,6 +36,18 @@
                                 <div class="detail-item"><strong>Type de Pointage:</strong> <span>{{ pointage.get_type_pointage_display }}</span></div>
                             </div>
                         </div>
+                        
+                        {% comment %}
+                            <div class="col-md-12 text-center mb-4">
+                            {% if pointage.photo_profil %}
+                                <img src="{{ pointage.photo_profil.url }}" alt="Photo de profil de {{ pointage.nom }} {{ pointage.prenom }}" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% else %}
+                                <img src="https://via.placeholder.com/150" alt="Pas de photo" class="rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                            {% endif %}
+                        </div>
+                        {% endcomment %}
+                            
+                        
                     {% else %}
                         <div class="alert alert-warning text-center" role="alert">
                             Les détails de ce pointage ne sont pas disponibles.
@@ -45,5 +57,4 @@
             </div>
         </div>
     </div>
-
 {% endblock content %}
